@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ SuperHeroLife - Transforma tu Destino</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Russo+One&family=Orbitron:wght@400;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#E23636;--primary-dark:#B91C1C;--secondary:#1E40AF;--secondary-dark:#1E3A8A;--accent:#FBBF24;--success:#10B981;--danger:#EF4444;--bg-dark:#0A0A0F;--bg-card:#12121A;--bg-card-hover:#1a1a25;--text:#F1F5F9;--text-dim:#94A3B8;--rank-d:#10b981;--rank-c:#84cc16;--rank-b:#fbbf24;--rank-a:#f97316;--rank-ap:#ef4444;--rank-s:#ec4899;--rank-sp:#a855f7;--rank-omega:#3b82f6;--glow-primary:0 0 20px rgba(226,54,54,0.5);--glow-accent:0 0 30px rgba(251,191,36,0.6);--neon-text:0 0 10px currentColor,0 0 20px currentColor,0 0 40px currentColor}
+html{scroll-behavior:smooth}
+body{font-family:'Russo One',sans-serif;background:var(--bg-dark);color:var(--text);overflow-x:hidden;line-height:1.6;min-height:100vh;background-image:radial-gradient(ellipse at 20% 80%,rgba(226,54,54,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(30,64,175,0.15) 0%,transparent 50%)}
+canvas#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.6}
+canvas#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none}
+canvas#shooting-stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.container{max-width:1300px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+.hidden{display:none!important}
+.starburst{position:absolute;width:200%;height:200%;top:-50%;left:-50%;background:conic-gradient(from 0deg,transparent,var(--accent),transparent,var(--primary),transparent);animation:spin 20s linear infinite;opacity:0.1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.section-title{font-family:'Permanent Marker',cursive;font-size:clamp(1.5rem,4vw,3rem);color:var(--primary);text-shadow:3px 3px 0 #000,-2px -2px 0 var(--accent);margin-bottom:2rem;position:relative;display:inline-block;padding:0 15px;transform:rotate(-2deg)}
+.section-title::before{content:'✦';position:absolute;left:-10px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:1.5rem}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;font-family:'Russo One',sans-serif;font-size:1rem;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;border:4px solid #000;cursor:pointer;transition:all .2s;box-shadow:6px 6px 0 #000;position:relative;overflow:hidden}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #000}
+.btn:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #000}
+.btn-secondary{background:linear-gradient(180deg,var(--secondary) 0%,var(--secondary-dark) 100%)}
+.btn-accent{background:linear-gradient(180deg,var(--accent) 0%,#D97706 100%);color:#000}
+.btn-glow{animation:btnGlow 2s ease-in-out infinite alternate}
+@keyframes btnGlow{from{box-shadow:6px 6px 0 #000,0 0 20px rgba(251,191,36,0.3)}to{box-shadow:6px 6px 0 #000,0 0 40px rgba(251,191,36,0.6)}}
+
+/* Top Bar */
+#top-bar{position:fixed;top:0;left:0;right:0;background:rgba(10,10,15,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.1);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;z-index:1000;gap:15px;height:50px}
+#top-bar .logo{font-family:'Bangers',cursive;font-size:1.2rem;color:var(--accent);text-decoration:none}
+#top-bar .stats{display:flex;gap:12px;align-items:center}
+#top-bar .stat{display:flex;align-items:center;gap:4px;font-size:.8rem;color:var(--text-dim)}
+#top-bar .stat-icon{font-size:.9rem}
+#top-bar .stat-value{font-family:'Orbitron',sans-serif;color:var(--accent);font-size:.75rem}
+#sound-toggle{cursor:pointer;padding:4px 12px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:var(--text-dim);font-family:inherit;font-size:.75rem;border-radius:4px;transition:all .2s}
+#sound-toggle:hover{border-color:var(--accent);color:var(--accent)}
+#main-nav{display:flex;gap:3px}
+#main-nav a{padding:6px 10px;text-decoration:none;color:var(--text-dim);transition:all .2s;font-size:.8rem;border-radius:4px}
+#main-nav a:hover{color:var(--accent);background:rgba(255,255,255,0.05)}
+#main-nav a.active{color:var(--accent)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:5px;transition:transform .3s}
+.hamburger span{width:25px;height:3px;background:var(--accent);border-radius:2px;transition:all .3s}
+.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(6px,6px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(6px,-6px)}
+.mobile-nav{display:none;position:fixed;top:50px;left:0;right:0;background:rgba(10,10,15,0.98);backdrop-filter:blur(20px);border-bottom:3px solid var(--primary);padding:20px;z-index:999;flex-direction:column;gap:5px;transform:translateY(-100%);transition:transform .4s ease}
+.mobile-nav.active{display:flex;transform:translateY(0)}
+.mobile-nav a{padding:12px 15px;background:var(--bg-card);border:2px solid #000;color:var(--text);text-decoration:none;font-size:.9rem;transition:all .2s;box-shadow:3px 3px 0 #000}
+.mobile-nav a:hover{background:var(--primary);transform:translate(-2px,-2px);box-shadow:5px 5px 0 #000}
+
+@media(max-width:1024px){.section::before{font-size:5rem}}
+@media(max-width:900px){#main-nav{display:none}.hamburger{display:flex}#top-bar{justify-content:space-between}#top-bar .stats{gap:8px}#top-bar .stat{font-size:.7rem}#top-bar .stat-icon{font-size:.8rem}#top-bar .stat-value{font-size:.65rem}#sound-toggle{padding:4px 8px;font-size:.7rem}.scroll-hint{right:20px;bottom:30px}.section{padding:80px 0}}
+@media(max-width:600px){.section::before{display:none}#top-bar .stats{display:none}#top-bar{height:45px;padding:8px 15px}#top-bar .logo{font-size:1rem}.hero-badge{font-size:.65rem;padding:5px 15px}.scroll-hint{right:15px;bottom:20px;padding:10px 20px}.scroll-hint span{font-size:1.3rem}.scroll-hint span:last-child{font-size:.6rem}}
+
+/* Sections */
+.section{padding:100px 0;min-height:100vh;position:relative}
+.section:nth-child(even){background:linear-gradient(180deg,transparent,rgba(30,64,175,0.08),transparent)}
+.section::before{content:attr(data-title);position:absolute;top:30px;right:30px;font-family:'Bangers',cursive;font-size:8rem;color:rgba(255,255,255,0.02);pointer-events:none}
+
+/* Gene Cards */
+.gene-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:25px}
+.gene-card{background:linear-gradient(135deg,var(--bg-card) 0%,rgba(30,64,175,0.2) 100%);border:3px solid var(--secondary);padding:25px;margin:15px 0;position:relative;transition:all .4s cubic-bezier(.25,.8,.25,1);cursor:default;overflow:hidden}
+.gene-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,var(--secondary),var(--accent))}
+.gene-card:hover{transform:translateY(-8px) scale(1.02);border-color:var(--accent);box-shadow:0 20px 40px rgba(0,0,0,0.3)}
+.gene-card .gene-icon{font-size:3rem;margin-bottom:15px;display:block}
+.gene-card h4{color:var(--accent);font-size:1.2rem;margin-bottom:10px;font-family:'Permanent Marker',cursive}
+.gene-card p{color:var(--text-dim);font-size:.9rem;margin-bottom:15px}
+.gene-card .bar{height:12px;background:rgba(0,0,0,0.5);border-radius:6px;overflow:hidden;border:2px solid rgba(255,255,255,0.1)}
+.gene-card .bar-fill{height:100%;background:linear-gradient(90deg,var(--secondary),var(--accent),var(--success));border-radius:4px;transition:width 1.5s ease-out;position:relative}
+.gene-card .bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:rgba(255,255,255,0.2)}
+.gene-card .gene-label{position:absolute;top:15px;right:15px;background:var(--secondary);padding:4px 12px;font-size:.7rem;border-radius:10px;text-transform:uppercase;letter-spacing:1px}
+
+/* Timeline */
+.timeline{max-width:700px;margin:0 auto;position:relative}
+.timeline::before{content:'';position:absolute;left:30px;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--primary),var(--accent),var(--secondary));border-radius:3px}
+.timeline-item{margin-bottom:40px;position:relative;padding-left:80px;animation:slideIn .5s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+.timeline-item::before{content:attr(data-step);position:absolute;left:10px;top:0;width:46px;height:46px;background:var(--primary);border:4px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bangers',cursive;font-size:1.2rem;color:#fff;z-index:1}
+.timeline-item.completed::before{background:var(--success);border-color:var(--accent)}
+.timeline-item h4{color:var(--accent);font-size:1.4rem;margin-bottom:8px;font-family:'Permanent Marker',cursive}
+.timeline-item.completed h4{color:var(--success)}
+.timeline-item p{color:var(--text-dim);padding-left:15px;border-left:3px solid var(--primary)}
+
+/* Power Calculator - Comic Style */
+.calc-container{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin:60px auto;max-width:1000px;padding:30px;background:var(--bg-card);border:4px solid #000;box-shadow:8px 8px 0 #000;position:relative}
+.calc-container::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--accent),var(--secondary))}
+@media(max-width:900px){.calc-container{grid-template-columns:1fr;padding:20px;margin:30px auto;gap:30px}.power-radar{width:240px;height:240px}}
+@media(max-width:500px){.calc-container{padding:15px;margin:20px 10px}.power-radar{width:200px;height:200px}.power-total-value{font-size:1.4rem}.radar-center{width:70px;height:70px}.stat-control{padding:10px 12px}.stat-value-display{font-size:1.2rem}}
+.power-radar{position:relative;width:280px;height:280px;margin:0 auto}
+.radar-svg{width:100%;height:100%}
+.power-polygon{transition:all .4s ease-out}
+.radar-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;background:var(--bg-dark);border-radius:50%;width:90px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid var(--accent);box-shadow:0 0 20px rgba(251,191,36,0.3)}
+.power-total-value{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:bold;color:var(--accent)}
+.power-total-label{font-size:.5rem;color:var(--text-dim);letter-spacing:2px}
+.radar-label{position:absolute;font-size:1.3rem}
+.stats-controls{display:flex;flex-direction:column;gap:12px;width:100%}
+.stat-control{background:var(--bg-card);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:12px 15px;transition:all .2s}
+.stat-control:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #000}
+.stat-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.stat-icon{font-size:1.3rem}
+.stat-name{font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--text-dim);flex:1;letter-spacing:1px}
+.stat-value-display{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:bold;color:var(--accent);min-width:50px;text-align:right}
+.stat-bar-container{position:relative;height:16px;background:rgba(0,0,0,0.3);border:2px solid #000}
+.stat-slider{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
+.stat-bar-fill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(180deg,var(--accent),var(--primary));transition:width .3s ease-out}
+.rank-preview{text-align:center;margin-top:10px;padding:15px 30px;background:var(--bg-card);border:3px solid #000;box-shadow:4px 4px 0 #000;display:inline-block;align-self:center}
+.rank-label{font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--text-dim);letter-spacing:2px;margin-bottom:5px}
+.rank-badge-preview{font-family:'Bangers',cursive;font-size:2.5rem;text-shadow:3px 3px 0 #000}
+.rank-preview[data-rank="D"] .rank-badge-preview{color:var(--rank-d)}
+.rank-preview[data-rank="C"] .rank-badge-preview{color:var(--rank-c)}
+.rank-preview[data-rank="B"] .rank-badge-preview{color:var(--rank-b)}
+.rank-preview[data-rank="A"] .rank-badge-preview{color:var(--rank-a)}
+.rank-preview[data-rank="A+"] .rank-badge-preview{color:var(--rank-ap)}
+.rank-preview[data-rank="S"] .rank-badge-preview{color:var(--rank-s)}
+.rank-preview[data-rank="S+"] .rank-badge-preview{color:var(--rank-sp)}
+.rank-preview[data-rank="Ω"] .rank-badge-preview{color:var(--rank-omega)}
+
+/* Hero ID Card */
+.hero-id-card{background:linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 50%,#0f0f1a 100%);border:6px solid var(--accent);padding:30px;max-width:500px;margin:40px auto;position:relative;overflow:hidden}
+.hero-id-card::before{content:'';position:absolute;top:-100%;left:-100%;width:300%;height:300%;background:linear-gradient(45deg,transparent 40%,rgba(251,191,36,0.1) 50%,transparent 60%);animation:shimmer 4s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%) rotate(45deg)}100%{transform:translateX(100%) rotate(45deg)}}
+.hero-id-card .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:3px dashed var(--accent)}
+.hero-id-card .logo-text{font-family:'Bangers',cursive;font-size:1.8rem;color:var(--accent)}
+.hero-id-card .hero-id{font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--text-dim)}
+.hero-id-card .rank-display{text-align:center;margin:20px 0}
+.hero-id-card .rank-letter{font-family:'Bangers',cursive;font-size:6rem;text-shadow:var(--neon-text)}
+.hero-id-card .hero-name{font-family:'Permanent Marker',cursive;font-size:2.5rem;text-align:center;color:var(--accent);margin:15px 0}
+.hero-id-card .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:20px 0}
+.hero-id-card .stat-item{background:rgba(0,0,0,0.3);padding:15px;border-radius:10px;text-align:center;border:2px solid var(--secondary)}
+.hero-id-card .stat-item .label{font-size:.7rem;color:var(--text-dim);text-transform:uppercase}
+.hero-id-card .stat-item .val{font-family:'Orbitron',sans-serif;font-size:1.5rem;color:var(--accent)}
+.hero-id-card .power-total{text-align:center;padding:15px;background:linear-gradient(90deg,var(--primary),var(--accent));margin-top:20px;border-radius:10px}
+.hero-id-card .power-total span{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:bold}
+
+/* Laws */
+.laws-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:25px}
+.law-card{background:linear-gradient(135deg,var(--bg-card) 0%,rgba(226,54,54,0.1) 100%);border-left:6px solid var(--primary);padding:25px;position:relative;transition:all .3s}
+.law-card:hover{transform:translateX(10px);border-left-color:var(--accent)}
+.law-card .law-number{font-family:'Bangers',cursive;font-size:3rem;color:var(--primary);opacity:0.3;position:absolute;top:10px;right:15px}
+.law-card h4{color:var(--accent);font-size:1.3rem;margin-bottom:10px;font-family:'Permanent Marker',cursive}
+.law-card blockquote{font-style:italic;color:var(--text);padding:15px;margin:15px 0;background:rgba(0,0,0,0.3);border-left:4px solid var(--accent);position:relative}
+.law-card blockquote::before{content:'"';font-size:3rem;color:var(--accent);position:absolute;top:-10px;left:10px;opacity:0.3}
+
+/* Missions */
+.mission-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.mission-tabs .btn.active{background:var(--accent);color:#000}
+@media(max-width:600px){
+.mission-tabs{flex-direction:column;gap:8px}
+.mission-tabs .btn{width:100%;justify-content:center;padding:12px 20px;font-size:.85rem}
+}
+@media(max-width:400px){
+.mission-tabs .btn{font-size:.75rem;padding:10px 15px}
+}
+.missions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+@media(max-width:400px){.missions-grid{grid-template-columns:1fr;gap:15px}}
+.mission-card{background:linear-gradient(135deg,var(--bg-card) 0%,rgba(30,64,175,0.15) 100%);border:4px solid var(--secondary);padding:20px;cursor:pointer;transition:all .4s cubic-bezier(.25,.8,.25,1);position:relative;overflow:hidden}
+@media(max-width:600px){.mission-card{padding:15px;border-width:3px}}
+.mission-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--secondary)}
+.mission-card:hover{transform:translateY(-10px) rotate(1deg);border-color:var(--accent);box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+.mission-card.epic{border-color:var(--accent);background:linear-gradient(135deg,var(--bg-card) 0%,rgba(251,191,36,0.15) 100%)}
+.mission-card.epic::before{background:linear-gradient(90deg,var(--accent),var(--primary))}
+.mission-card.completed{border-color:var(--success);opacity:.7}
+.mission-card.completed::before{background:var(--success)}
+.mission-card .mission-reward{position:absolute;top:10px;right:10px;background:var(--accent);color:#000;padding:4px 10px;border-radius:15px;font-size:.7rem;font-weight:bold;border:2px solid #000}
+@media(max-width:600px){.mission-card .mission-reward{font-size:.65rem;padding:3px 8px;top:8px;right:8px}}
+.mission-card h4{display:flex;align-items:center;gap:8px;font-size:1.1rem;margin-bottom:8px;font-family:'Permanent Marker',cursive;flex-wrap:wrap}
+@media(max-width:600px){.mission-card h4{font-size:.95rem;gap:6px}}
+.mission-card .difficulty{font-size:.6rem;padding:3px 8px;border-radius:8px;text-transform:uppercase;font-weight:bold}
+@media(max-width:600px){.mission-card .difficulty{font-size:.55rem;padding:2px 6px}}
+.mission-card p{color:var(--text-dim);font-size:.85rem}
+@media(max-width:600px){.mission-card p{font-size:.8rem}}
+.difficulty-easy{background:var(--success);color:#fff}.difficulty-medium{background:var(--accent);color:#000}.difficulty-hard{background:var(--danger);color:#fff}.difficulty-legendary{background:linear-gradient(90deg,var(--rank-s),var(--rank-sp));color:#fff}
+
+/* Villains */
+.villains-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px}
+.villain-card{background:linear-gradient(180deg,var(--bg-card) 0%,rgba(226,54,54,0.15) 100%);border:4px solid var(--primary);padding:25px;text-align:center;transition:all .4s;cursor:pointer;position:relative;overflow:hidden}
+.villain-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,var(--primary) 0%,transparent 70%);opacity:0;transition:opacity .3s}
+.villain-card:hover{transform:scale(1.05) rotate(-2deg);border-color:var(--danger);box-shadow:0 0 40px rgba(226,54,54,0.4)}
+.villain-card:hover::before{opacity:0.2}
+.villain-card .villain-img{font-size:5rem;margin-bottom:15px;display:block;filter:drop-shadow(0 0 20px var(--primary));transition:transform .3s}
+.villain-card:hover .villain-img{transform:scale(1.2) rotate(5deg)}
+.villain-card .villain-name{font-family:'Permanent Marker',cursive;font-size:1.5rem;color:var(--danger);margin-bottom:5px}
+.villain-card .villain-power{color:var(--accent);margin:10px 0;font-family:'Orbitron',sans-serif}
+.villain-card .villain-desc{color:var(--text-dim);font-size:.9rem}
+.villain-card .power-level{display:flex;justify-content:center;gap:3px;margin-top:10px}
+.villain-card .power-pip{width:8px;height:20px;background:var(--danger);border-radius:2px;opacity:.3}
+.villain-card .power-pip.active{opacity:1}
+
+/* News */
+.news-ticker{background:linear-gradient(90deg,var(--primary),var(--secondary));padding:10px 0;overflow:hidden;margin-bottom:30px}
+.news-ticker-content{display:flex;animation:scroll 30s linear infinite;white-space:nowrap;font-family:'Orbitron',sans-serif;font-size:.9rem}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:25px}
+.news-card{background:var(--bg-card);border-left:5px solid var(--secondary);padding:25px;transition:all .3s;cursor:pointer}
+.news-card:hover{transform:translateX(10px);background:var(--bg-card-hover)}
+.news-card .news-date{color:var(--accent);font-size:.8rem;display:flex;align-items:center;gap:8px}
+.news-card h4{font-family:'Permanent Marker',cursive;font-size:1.2rem;margin:10px 0;color:var(--text)}
+.news-card p{color:var(--text-dim);font-size:.9rem}
+
+/* Mentor Chat */
+.mentor-chat{max-width:700px;margin:0 auto}
+.chat-messages{height:450px;overflow-y:auto;padding:25px;background:linear-gradient(180deg,var(--bg-card) 0%,rgba(251,191,36,0.05) 100%);border-radius:20px;border:4px solid var(--secondary);margin-bottom:20px;display:flex;flex-direction:column;gap:15px}
+.chat-message{display:flex;gap:12px;max-width:85%}
+.chat-message.mentor{align-self:flex-start}
+.chat-message.user{align-self:flex-end;flex-direction:row-reverse}
+.chat-message .avatar{width:50px;height:50px;background:var(--bg-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;border:3px solid var(--secondary)}
+.chat-message.mentor .avatar{border-color:var(--accent);background:rgba(251,191,36,0.1)}
+.chat-message .bubble{padding:15px 20px;background:var(--bg-card);border-radius:20px;border:2px solid rgba(255,255,255,0.1);max-width:70%}
+.chat-message.user .bubble{background:var(--secondary);border-color:var(--secondary)}
+.chat-message .bubble strong{display:block;margin-bottom:5px;color:var(--accent)}
+.chat-input{display:flex;gap:10px}
+.chat-input input{flex:1;padding:18px 25px;background:var(--bg-card);border:3px solid var(--secondary);color:#fff;font-family:inherit;font-size:1rem;border-radius:30px;transition:all .3s}
+.chat-input input:focus{outline:none;border-color:var(--accent)}
+.chat-input button{padding:18px 30px;background:var(--secondary);border:none;color:#fff;cursor:pointer;border-radius:30px;transition:all .3s;font-family:inherit;font-weight:bold}
+.chat-input button:hover{background:var(--primary);transform:scale(1.05)}
+@media(max-width:500px){.chat-input{flex-direction:column}.chat-input input{padding:12px 18px;border-radius:10px}.chat-input button{padding:12px;border-radius:10px}}
+
+/* Progress */
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin:40px 0}
+@media(max-width:600px){.progress-grid{grid-template-columns:repeat(2,1fr);gap:15px}.progress-card{padding:15px}.progress-card .icon{font-size:2rem}.progress-card .value{font-size:1.8rem}}
+.progress-card{background:linear-gradient(135deg,var(--bg-card) 0%,rgba(251,191,36,0.1) 100%);padding:25px;border-radius:15px;text-align:center;border:3px solid transparent;transition:all .3s}
+.progress-card:hover{border-color:var(--accent);transform:translateY(-5px)}
+.progress-card .icon{font-size:3rem;margin-bottom:10px;display:block}
+.progress-card .value{font-family:'Orbitron',sans-serif;font-size:2.5rem;color:var(--accent)}
+.progress-card .label{color:var(--text-dim);font-size:.9rem;text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+.rank-display{max-width:600px;margin:40px auto;text-align:center}
+.rank-track{height:40px;background:linear-gradient(90deg,var(--rank-d),var(--rank-c),var(--rank-b),var(--rank-a),var(--rank-ap),var(--rank-s),var(--rank-sp),var(--rank-omega));border-radius:20px;position:relative;overflow:hidden;border:4px solid #000;box-shadow:inset 0 0 20px rgba(0,0,0,0.5)}
+.rank-marker{position:absolute;top:50%;transform:translate(-50%,-50%);width:30px;height:50px;background:#fff;border:4px solid #000;border-radius:8px;transition:left .8s cubic-bezier(.25,.8,.25,1);box-shadow:0 0 20px rgba(255,255,255,0.5)}
+.rank-labels{display:flex;justify-content:space-between;margin-top:10px;font-weight:bold}
+
+/* Battle Arena */
+.battle-arena{background:linear-gradient(180deg,#1a0a0a 0%,#2d0a0a 50%,#1a0a0a 100%);border:6px solid var(--danger);padding:40px;text-align:center;min-height:500px;position:relative;overflow:hidden}
+.battle-arena::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,rgba(226,54,54,0.3) 0%,transparent 50%)}
+.battle-arena h3{font-family:'Bangers',cursive;font-size:2.5rem;color:var(--danger);margin-bottom:30px;text-shadow:var(--neon-text)}
+.battle-field{display:flex;justify-content:space-between;align-items:center;margin:40px 0;position:relative;z-index:1}
+.battle-participant{text-align:center;flex:1}
+.battle-participant .fighter{width:150px;height:150px;margin:0 auto 20px;background:var(--bg-card);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:5rem;border:6px solid var(--secondary);transition:all .3s}
+.battle-participant.enemy .fighter{border-color:var(--danger)}
+.battle-participant .name{font-family:'Permanent Marker',cursive;font-size:1.5rem;margin-bottom:10px}
+.battle-participant .hp-container{width:200px;margin:0 auto}
+.battle-participant .hp-bar{height:25px;background:#333;border-radius:12px;overflow:hidden;border:3px solid #000}
+.battle-participant .hp-fill{height:100%;background:linear-gradient(90deg,#ef4444,#10b981);transition:width .4s ease-out;border-radius:10px}
+.battle-participant .hp-text{font-family:'Orbitron',sans-serif;margin-top:5px;font-size:.9rem}
+.battle-vs{font-family:'Bangers',cursive;font-size:4rem;color:var(--danger);text-shadow:var(--neon-text);animation:vsPulse 1s ease-in-out infinite}
+@keyframes vsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.battle-log{background:rgba(0,0,0,0.7);padding:20px;height:180px;overflow-y:auto;border-radius:15px;border:3px solid var(--secondary);margin:30px 0;text-align:left;font-family:'Fira Code',monospace;font-size:.9rem}
+.battle-log p{margin:5px 0;padding:5px;border-radius:5px}
+.battle-log p:nth-child(odd){background:rgba(255,255,255,0.05)}
+.battle-actions{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.battle-actions .btn{min-width:150px}
+@media(max-width:768px){.battle-field{flex-direction:column;gap:25px}.battle-vs{transform:rotate(90deg);font-size:2.5rem}.battle-participant .fighter{width:100px;height:100px;font-size:3rem}.battle-participant .hp-container{width:150px}.battle-arena{padding:20px}.battle-arena h3{font-size:1.8rem}.battle-actions .btn{min-width:120px;padding:10px 15px;font-size:.85rem}}
+
+/* Inventory */
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:15px}
+@media(max-width:500px){.inventory-grid{grid-template-columns:repeat(4,1fr);gap:10px}}
+.inventory-slot{aspect-ratio:1;background:linear-gradient(135deg,var(--bg-card) 0%,rgba(30,64,175,0.2) 100%);border:3px dashed var(--secondary);display:flex;align-items:center;justify-content:center;font-size:2.5rem;cursor:pointer;transition:all .3s;border-radius:15px;position:relative}
+.inventory-slot:hover{border-color:var(--accent);background:var(--bg-card-hover);transform:scale(1.05)}
+.inventory-slot.filled{border-style:solid;border-color:var(--accent);box-shadow:0 0 15px rgba(251,191,36,0.3)}
+.inventory-slot.filled:hover{transform:scale(1.1) rotate(5deg)}
+.inventory-slot .count{position:absolute;bottom:5px;right:5px;background:var(--primary);color:#fff;font-size:.7rem;padding:2px 6px;border-radius:10px;font-weight:bold}
+
+/* Mansion */
+.mansion-themes{display:flex;gap:15px;flex-wrap:wrap;margin:30px 0}
+@media(max-width:500px){.mansion-themes{justify-content:center}.mansion-themes .theme-btn{flex:1;min-width:140px;text-align:center}}
+.theme-btn{padding:12px 25px;border:3px solid var(--secondary);background:transparent;color:#fff;cursor:pointer;border-radius:10px;transition:all .3s;font-family:inherit;font-size:1rem}
+.theme-btn:hover,.theme-btn.active{background:var(--secondary);border-color:var(--accent);transform:translateY(-3px)}
+.mansion-room{background:var(--bg-card);padding:40px;margin:20px 0;border-radius:20px;min-height:250px;transition:all 1s ease;border:4px solid var(--secondary)}
+.mansion-room.theme-day{background:linear-gradient(180deg,#87CEEB,#E0F7FA);color:#333;border-color:#4FC3F7}
+.mansion-room.theme-sunset{background:linear-gradient(180deg,#FF8A65,#FFE082,#F48FB1);color:#333;border-color:#FF7043}
+.mansion-room.theme-night{background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;border-color:#3F51B5}
+.mansion-room.theme-cyberpunk{background:linear-gradient(180deg,#0d0d0d,#1a0a2e,#0a1a2e);color:#0f0;border-color:#00ff00}
+
+/* Achievements */
+.achievements-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.achievement-card{background:var(--bg-card);padding:25px;border-radius:15px;text-align:center;opacity:.4;filter:grayscale(1);transition:all .5s;border:3px solid transparent}
+.achievement-card.unlocked{opacity:1;filter:grayscale(0);border-color:var(--accent);background:linear-gradient(135deg,var(--bg-card) 0%,rgba(251,191,36,0.15) 100%);box-shadow:0 0 30px rgba(251,191,36,0.2)}
+.achievement-card .icon{font-size:3rem;margin-bottom:15px}
+.achievement-card h5{color:var(--accent);margin-bottom:8px;font-family:'Permanent Marker',cursive}
+.achievement-card p{font-size:.8rem;color:var(--text-dim)}
+
+/* Artifacts */
+.artifacts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px}
+.artifact-card{background:linear-gradient(135deg,var(--bg-card) 0%,rgba(168,85,247,0.15) 100%);border:4px solid var(--rank-sp);padding:30px;margin:15px 0;text-align:center;cursor:pointer;transition:all .4s;position:relative;overflow:hidden}
+.artifact-card::before{content:'';position:absolute;inset:0;background:linear-gradient(45deg,transparent,rgba(168,85,247,0.1),transparent);transform:translateX(-100%);transition:transform .6s}
+.artifact-card:hover::before{transform:translateX(100%)}
+.artifact-card:hover{transform:translateY(-10px);box-shadow:0 20px 40px rgba(168,85,247,0.3)}
+.artifact-card.locked{opacity:.5;cursor:not-allowed}
+.artifact-card.locked:hover{transform:none}
+.artifact-card .icon{font-size:4rem;margin-bottom:15px;display:block}
+.artifact-card h5{color:var(--rank-sp);margin-bottom:10px;font-family:'Permanent Marker',cursive;font-size:1.3rem}
+.artifact-card .cost{color:var(--accent);font-family:'Orbitron',sans-serif;font-size:1.2rem;margin-top:10px}
+
+/* Rankings */
+.rankings-list{max-width:600px;margin:0 auto}
+.ranking-item{display:flex;align-items:center;gap:20px;padding:20px;background:var(--bg-card);margin:15px 0;border-radius:15px;transition:all .3s;border:3px solid transparent}
+.ranking-item:hover{border-color:var(--accent);transform:translateX(10px)}
+.ranking-item:nth-child(1){background:linear-gradient(135deg,var(--bg-card),rgba(255,215,0,0.1));border-color:gold}
+.ranking-item:nth-child(2){background:linear-gradient(135deg,var(--bg-card),rgba(192,192,192,0.1));border-color:silver}
+.ranking-item:nth-child(3){background:linear-gradient(135deg,var(--bg-card),rgba(205,127,50,0.1));border-color:#cd7f32}
+.ranking-item .position{font-family:'Bangers',cursive;font-size:2rem;width:50px;text-align:center}
+.ranking-item .info{flex:1}
+.ranking-item .name{font-family:'Permanent Marker',cursive;font-size:1.2rem}
+.ranking-item .stats{font-size:.85rem;color:var(--text-dim);margin-top:3px}
+.ranking-item .score{font-family:'Orbitron',sans-serif;color:var(--accent);font-size:1.1rem}
+@media(max-width:500px){.ranking-item{padding:12px;gap:10px}.ranking-item .position{font-size:1.5rem;width:35px}.ranking-item .name{font-size:1rem}.ranking-item .score{font-size:.9rem}.ranking-item .stats{font-size:.75rem}}
+
+/* Modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:2000;opacity:0;visibility:hidden;transition:all .3s;padding:20px}
+.modal-overlay.active{opacity:1;visibility:visible}
+.modal{background:var(--bg-card);max-width:650px;width:100%;max-height:85vh;overflow-y:auto;border:6px solid var(--primary);position:relative;transform:scale(.8) translateY(50px);transition:all .4s cubic-bezier(.25,.8,.25,1);border-radius:10px}
+.modal-overlay.active .modal{transform:scale(1) translateY(0)}
+.modal-header{padding:20px 25px;background:linear-gradient(90deg,var(--primary),var(--secondary));display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-family:'Bangers',cursive;font-size:1.8rem;color:#fff;text-shadow:2px 2px 0 #000}
+.modal-close{background:none;border:none;color:#fff;font-size:2rem;cursor:pointer;transition:transform .2s}
+.modal-close:hover{transform:rotate(90deg) scale(1.2)}
+.modal-body{padding:30px}
+.modal-actions{display:flex;gap:15px;justify-content:center;margin-top:25px;flex-wrap:wrap}
+@media(max-width:768px){.modal{max-width:95%}}
+
+/* Quiz */
+.quiz-question{font-size:1.3rem;margin-bottom:25px;text-align:center;font-family:'Permanent Marker',cursive}
+.quiz-option{display:block;width:100%;padding:18px 25px;margin:12px 0;background:linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02));border:3px solid var(--secondary);color:#fff;cursor:pointer;transition:all .3s;text-align:left;font-family:inherit;font-size:1rem;border-radius:10px}
+.quiz-option:hover{background:var(--secondary);border-color:var(--accent);transform:translateX(10px)}
+.quiz-option.correct{background:var(--success);border-color:var(--success);animation:correctPulse .5s}
+.quiz-option.incorrect{background:var(--danger);border-color:var(--danger);animation:shake .5s}
+@keyframes correctPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+/* Encounter */
+.encounter-modal{border-color:var(--danger);background:linear-gradient(180deg,#1a0505,#2d0a0a)}
+.encounter-modal .modal-header{background:linear-gradient(90deg,var(--danger),#7f1d1d)}
+.encounter-modal .villain-intro{font-size:8rem;margin:30px 0;animation:villainEntrance .8s ease-out}
+@keyframes villainEntrance{0%{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.encounter-modal .encounter-text{font-size:1.2rem;color:var(--danger);margin:15px 0}
+
+/* Achievement Modal */
+.achievement-modal .modal-header{background:linear-gradient(90deg,var(--accent),#d97706)}
+.achievement-modal .modal-body{text-align:center}
+.achievement-modal .achievement-icon{font-size:6rem;margin:20px 0;animation:achievementPop 1s ease-out}
+@keyframes achievementPop{0%{transform:scale(0)}50%{transform:scale(1.3)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.achievement-modal .achievement-name{font-family:'Bangers',cursive;font-size:2rem;color:var(--accent);margin:15px 0}
+.achievement-modal .achievement-desc{color:var(--text-dim)}
+
+/* Notifications */
+.notification{position:fixed;top:100px;right:20px;padding:20px 30px;background:linear-gradient(135deg,var(--success),#059669);border:4px solid #000;color:#fff;font-weight:bold;transform:translateX(150%);transition:transform .5s cubic-bezier(.25,.8,.25,1);z-index:3000;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.notification.show{transform:translateX(0)}
+.notification.error{background:linear-gradient(135deg,var(--danger),#b91c1c)}
+
+/* XP Popup */
+.xp-popup{position:fixed;pointer-events:none;font-family:'Bangers',cursive;font-size:3rem;color:var(--accent);text-shadow:3px 3px 0 #000,0 0 20px var(--accent);z-index:3000;animation:xpFloat 2s ease-out forwards}
+@keyframes xpFloat{0%{opacity:1;transform:translateY(0) scale(1) rotate(-10deg)}50%{transform:translateY(-50px) scale(1.3) rotate(5deg)}100%{opacity:0;transform:translateY(-100px) scale(.5) rotate(-5deg)}}
+
+/* Hero Landing */
+#hero-landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--bg-dark) 0%,var(--secondary-dark) 50%,var(--bg-dark) 100%);padding-top:80px}
+#hero-landing::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 50h100M50 0v100' stroke='%23ffffff' stroke-opacity='0.03'/%3E%3C/svg%3E")}
+.hero-badge{display:inline-block;padding:8px 24px;background:var(--primary);color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:3px;border:3px solid #000;transform:rotate(-5deg);margin-bottom:20px;animation:bounceIn .5s ease-out}
+@keyframes bounceIn{0%{transform:rotate(-5deg) scale(0)}50%{transform:rotate(-5deg) scale(1.1)}100%{transform:rotate(-5deg) scale(1)}}
+#hero-landing h1{font-family:'Bangers',cursive;font-size:clamp(4rem,15vw,12rem);color:var(--accent);text-shadow:8px 8px 0 #000,0 0 50px rgba(251,191,36,0.8);animation:heroGlow 3s ease-in-out infinite alternate,glowPulse 2s ease-in-out infinite;letter-spacing:8px;position:relative}
+#hero-landing h1::before{content:'⚡';position:absolute;left:-60px;top:50%;transform:translateY(-50%) rotate(-20deg);font-size:.8em;animation:lightning 1s ease-in-out infinite alternate}
+#hero-landing h1::after{content:'⚡';position:absolute;right:-60px;top:50%;transform:translateY(-50%) rotate(20deg) scaleX(-1);font-size:.8em;animation:lightning 1s ease-in-out infinite alternate-reverse}
+@keyframes lightning{0%{opacity:.5;transform:translateY(-50%) rotate(-20deg) scale(.9)}100%{opacity:1;transform:translateY(-50%) rotate(-20deg) scale(1.1)}}
+@keyframes heroGlow{from{text-shadow:8px 8px 0 #000,0 0 30px rgba(251,191,36,0.5)}to{text-shadow:8px 8px 0 #000,0 0 80px rgba(251,191,36,0.9),0 0 120px rgba(226,54,54,0.5)}}
+@keyframes glowPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+#hero-landing .tagline{font-family:'Permanent Marker',cursive;font-size:clamp(1rem,3vw,1.8rem);color:var(--text);margin:30px 0;max-width:700px;text-shadow:2px 2px 0 #000}
+#hero-landing .tagline span{color:var(--accent)}
+.comic-words{position:absolute;font-family:'Bangers',cursive;font-size:clamp(2rem,5vw,4rem);color:var(--accent);opacity:.15;pointer-events:none;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-20px) rotate(var(--rot,0deg))}}
+.scroll-hint{position:absolute;bottom:50px;right:40px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:15px 30px;background:var(--bg-card);border:3px solid #000;box-shadow:5px 5px 0 #000;transition:all .2s;animation:scrollBounce 2s ease-in-out infinite}
+@keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+.scroll-hint:hover{transform:scale(1.05);box-shadow:8px 8px 0 #000}
+.scroll-hint span{font-size:1.8rem;display:block}
+.scroll-hint span:last-child{font-size:.75rem;font-family:'Orbitron',sans-serif;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase}
+@media(max-width:768px){#hero-landing h1{letter-spacing:4px}#hero-landing h1::before,#hero-landing h1::after{font-size:.5em}}
+@media(max-width:500px){#hero-landing{padding-top:60px}#hero-landing h1{font-size:clamp(2.5rem,12vw,4rem)}#hero-landing h1::before,#hero-landing h1::after{display:none}#hero-landing .tagline{font-size:.9rem;margin:20px 10px}.comic-words{display:none}}
+
+/* Footer */
+footer{background:linear-gradient(180deg,var(--bg-dark),#000);padding:60px 20px;text-align:center;border-top:6px solid var(--primary);position:relative;z-index:1}
+footer p{color:var(--text-dim);margin:10px 0}
+footer .credits{font-size:.85rem}
+footer .social{display:flex;gap:15px;justify-content:center;margin:20px 0}
+footer .social a{font-size:1.5rem;transition:transform .3s}
+footer .social a:hover{transform:scale(1.3)}
+
+/* Animations */
+.fade-in{animation:fadeIn .6s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.scale-in{animation:scaleIn .5s ease-out}
+@keyframes scaleIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg-dark)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<canvas id="shooting-stars"></canvas>
+<canvas id="confetti"></canvas>
+
+<div id="top-bar">
+<a href="#hero-landing" class="logo">⚡ SHL</a>
+<div class="stats">
+<div class="stat"><span class="stat-icon">⭐</span><span class="stat-value" id="xp-display">0</span></div>
+<div class="stat"><span class="stat-icon">📊</span><span class="stat-value" id="level-display">1</span></div>
+<div class="stat"><span class="stat-icon">🏆</span><span class="stat-value" id="rank-display">D</span></div>
+<div class="stat"><span class="stat-icon">💰</span><span class="stat-value" id="gold-display">0</span></div>
+<div class="stat"><span class="stat-icon">❤️</span><span class="stat-value" id="hp-display">100</span></div>
+</div>
+<button id="sound-toggle">🔊</button>
+<div class="hamburger" id="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+<nav id="mobile-nav" class="mobile-nav">
+<a href="#hero-landing" onclick="closeMobileMenu()">🏠 Inicio</a>
+<a href="#prerrequisitos" onclick="closeMobileMenu()">📋 Prerrequisitos</a>
+<a href="#protocolo" onclick="closeMobileMenu()">⚡ Protocolo</a>
+<a href="#calculadora" onclick="closeMobileMenu()">🎯 Calculadora</a>
+<a href="#leyes" onclick="closeMobileMenu()">📜 Leyes</a>
+<a href="#misiones" onclick="closeMobileMenu()">🎯 Misiones</a>
+<a href="#villanos" onclick="closeMobileMenu()">🦹 Villanos</a>
+<a href="#noticias" onclick="closeMobileMenu()">📰 Noticias</a>
+<a href="#mentor" onclick="closeMobileMenu()">🤖 Mentor</a>
+<a href="#progreso" onclick="closeMobileMenu()">📊 Progreso</a>
+</nav>
+<nav id="main-nav">
+<a href="#hero-landing" class="active">Inicio</a>
+<a href="#prerrequisitos">Prerrequisitos</a>
+<a href="#protocolo">Protocolo</a>
+<a href="#calculadora">Calculadora</a>
+<a href="#leyes">Leyes</a>
+<a href="#misiones">Misiones</a>
+<a href="#villanos">Villanos</a>
+<a href="#noticias">Noticias</a>
+<a href="#mentor">Mentor</a>
+<a href="#progreso">Progreso</a>
+</nav>
+</div>
+
+<section id="hero-landing">
+<div class="float-element" style="top:20%;left:10%;font-size:3rem">⭐</div>
+<div class="float-element" style="top:60%;left:80%;font-size:2rem;animation-delay:-5s">💫</div>
+<div class="float-element" style="top:30%;left:70%;font-size:2.5rem;animation-delay:-10s">🌟</div>
+<div class="float-element" style="top:70%;left:20%;font-size:2rem;animation-delay:-7s">✨</div>
+<div class="comic-words" style="top:15%;left:5%;--rot:-15deg">¡PODER!</div>
+<div class="comic-words" style="top:25%;right:10%;--rot:10deg;animation-delay:-2s">¡GLORIA!</div>
+<div class="comic-words" style="bottom:20%;left:15%;--rot:-5deg;animation-delay:-4s">¡JUSTICIA!</div>
+<div class="comic-words" style="bottom:30%;right:5%;--rot:15deg;animation-delay:-6s">¡LEYENDA!</div>
+<div class="starburst"></div>
+<div class="container">
+<div class="hero-badge"> PROGRAMA DE ENTRENAMIENTO OFICIAL </div>
+<h1 data-text="SUPER HERO LIFE">SUPER HERO LIFE</h1>
+<p class="tagline">Descubre tu <span>verdadero potencial</span> y transforma tu destino en una <span>leyenda épica</span></p>
+<div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:40px">
+<button class="btn btn-accent" onclick="startJourney()">🚀 COMENZAR AVENTURA</button>
+<button class="btn" onclick="document.getElementById('calculadora').scrollIntoView({behavior:'smooth'})">⚡ CALCULADORA</button>
+</div>
+<div style="margin-top:40px;display:flex;gap:30px;justify-content:center;flex-wrap:wrap">
+<div class="stat" style="background:rgba(0,0,0,0.3)"><span class="stat-icon">🎯</span> 12 Misiones</div>
+<div class="stat" style="background:rgba(0,0,0,0.3)"><span class="stat-icon">⚔️</span> 6+ Villanos</div>
+<div class="stat" style="background:rgba(0,0,0,0.3)"><span class="stat-icon">🏆</span> 12 Logros</div>
+</div>
+</div>
+<div class="scroll-hint" onclick="document.getElementById('prerrequisitos').scrollIntoView({behavior:'smooth'})">
+<span>⬇️</span>
+<span>SCROLL</span>
+</div>
+</section>
+
+<section id="prerrequisitos" class="section" data-title="GEN">
+<div class="container">
+<h2 class="section-title">📋 Prerrequisitos Genéticos</h2>
+<p style="text-align:center;max-width:700px;margin:0 auto 40px;font-size:1.1rem;color:var(--text-dim)">Antes de activar tu poder, necesitas verificar que posees los genes necesarios para el despertar...</p>
+<div class="gene-grid">
+<div class="gene-card fade-in"><span class="gene-icon">🏃</span><span class="gene-label">GEN-001</span><h4>Gen de Agilidad Superior</h4><p>Capacidad de movimiento excepcional y reflejos sobrehumanos que superan cualquier entrenamiento mortal.</p><div class="bar"><div class="bar-fill" style="width:78%"></div></div></div>
+<div class="gene-card fade-in"><span class="gene-icon">💪</span><span class="gene-label">GEN-002</span><h4>Gen de Fuerza Mejorada</h4><p>Potencial para levantar objetos de peso monumental y ejercer fuerza sobrehumana.</p><div class="bar"><div class="bar-fill" style="width:62%"></div></div></div>
+<div class="gene-card fade-in"><span class="gene-icon">🧠</span><span class="gene-label">GEN-003</span><h4>Gen de Procesamiento Neural</h4><p>Velocidad de pensamiento y toma de decisiones que supera la capacidad humana normal.</p><div class="bar"><div class="bar-fill" style="width:88%"></div></div></div>
+<div class="gene-card fade-in"><span class="gene-icon">👁️</span><span class="gene-label">GEN-004</span><h4>Gen de Percepción Extendida</h4><p>Visión, oído y sentidos aumentados que detectan lo invisible para los mortales.</p><div class="bar"><div class="bar-fill" style="width:71%"></div></div></div>
+<div class="gene-card fade-in"><span class="gene-icon">🔥</span><span class="gene-label">GEN-005</span><h4>Gen de Adaptación Térmica</h4><p>Resistencia a temperaturas extremas sin sufrir daño alguno.</p><div class="bar"><div class="bar-fill" style="width:55%"></div></div></div>
+<div class="gene-card fade-in"><span class="gene-icon">⚡</span><span class="gene-label">GEN-006</span><h4>Gen de Energía Cinética</h4><p>Capacidad de absorber, almacenar y liberar energía en ráfagas devastadoras.</p><div class="bar"><div class="bar-fill" style="width:43%"></div></div></div>
+</div>
+</div>
+</section>
+
+<section id="protocolo" class="section" data-title="ACT">
+<div class="container">
+<h2 class="section-title">⚡ Protocolo de Activación</h2>
+<p style="text-align:center;max-width:700px;margin:0 auto 50px;font-size:1.1rem;color:var(--text-dim)">Sigue estos 5 pasos para despertar tu poder interior y convertirte en un verdadero héroe...</p>
+<div class="timeline">
+<div class="timeline-item" data-step="1"><h4>Paso 1: Autoconocimiento</h4><p>Evalúa tus habilidades actuales y acepta tu potencial único. Solo quien se conoce a sí mismo puede dominar su poder.</p></div>
+<div class="timeline-item" data-step="2"><h4>Paso 2: Preparación Física</h4><p>Entrena tu cuerpo para soportar el despertar de tus poderes. La mente es importante, pero el cuerpo es el recipiente del poder.</p></div>
+<div class="timeline-item" data-step="3"><h4>Paso 3: Control Mental</h4><p>Domina tus emociones y aprende a canalizar tu energía. El control emocional es la base del control de poder.</p></div>
+<div class="timeline-item" data-step="4"><h4>Paso 4: Primera Activación</h4><p>Despierta tu poder en un momento de crisis o determinación absoluta. La activación requiere un catalizador emocional poderoso.</p></div>
+<div class="timeline-item" data-step="5"><h4>Paso 5: Integración Heroica</h4><p>Usa tu poder para proteger y inspirar a otros. El verdadero héroe no es el más fuerte, sino el que sirve a los demás.</p></div>
+</div>
+</div>
+</section>
+
+<section id="calculadora" class="section" data-title="POD">
+<div class="container">
+<h2 class="section-title">⚡ Calculadora de Poder</h2>
+<p style="text-align:center;max-width:700px;margin:0 auto 30px;font-size:1.1rem;color:var(--text-dim)">Descubre tu verdadero potencial calculando tus estadísticas heroicas...</p>
+<div class="calc-container">
+<div class="power-radar">
+<svg viewBox="0 0 300 300" class="radar-svg">
+<defs>
+<linearGradient id="radarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:var(--accent);stop-opacity:0.8" />
+<stop offset="100%" style="stop-color:var(--primary);stop-opacity:0.4" />
+</linearGradient>
+</defs>
+<circle cx="150" cy="150" r="120" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<circle cx="150" cy="150" r="90" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<circle cx="150" cy="150" r="60" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<circle cx="150" cy="150" r="30" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<line x1="150" y1="30" x2="150" y2="270" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<line x1="30" y1="150" x2="270" y2="150" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<line x1="65" y1="65" x2="235" y2="235" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<line x1="235" y1="65" x2="65" y2="235" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<polygon id="power-polygon" points="150,150 150,150 150,150 150,150 150,150" fill="url(#radarGradient)" stroke="var(--accent)" stroke-width="2" class="power-polygon"/>
+</svg>
+<div class="radar-center">
+<div class="power-total-value" id="power-total-value">0</div>
+<div class="power-total-label">PODER</div>
+</div>
+<div class="radar-label" style="top:15px;left:50%;transform:translateX(-50%)">💪</div>
+<div class="radar-label" style="top:50%;right:15px;transform:translateY(-50%)">⚡</div>
+<div class="radar-label" style="bottom:15px;left:50%;transform:translateX(-50%)">🛡️</div>
+<div class="radar-label" style="top:50%;left:15px;transform:translateY(-50%)">🧠</div>
+<div class="radar-label" style="top:25%;right:25%">💬</div>
+</div>
+<div class="stats-controls">
+<div class="stat-control"><div class="stat-header"><span class="stat-icon">💪</span><span class="stat-name">FUERZA</span><span class="stat-value-display" id="val-fuerza">50</span></div><div class="stat-bar-container"><input type="range" min="1" max="100" value="50" id="stat-fuerza" class="stat-slider" oninput="updatePowerCalc()"><div class="stat-bar-fill" id="bar-fuerza" style="width:50%"></div></div></div>
+<div class="stat-control"><div class="stat-header"><span class="stat-icon">⚡</span><span class="stat-name">VELOCIDAD</span><span class="stat-value-display" id="val-velocidad">50</span></div><div class="stat-bar-container"><input type="range" min="1" max="100" value="50" id="stat-velocidad" class="stat-slider" oninput="updatePowerCalc()"><div class="stat-bar-fill" id="bar-velocidad" style="width:50%"></div></div></div>
+<div class="stat-control"><div class="stat-header"><span class="stat-icon">🛡️</span><span class="stat-name">RESISTENCIA</span><span class="stat-value-display" id="val-resistencia">50</span></div><div class="stat-bar-container"><input type="range" min="1" max="100" value="50" id="stat-resistencia" class="stat-slider" oninput="updatePowerCalc()"><div class="stat-bar-fill" id="bar-resistencia" style="width:50%"></div></div></div>
+<div class="stat-control"><div class="stat-header"><span class="stat-icon">🧠</span><span class="stat-name">INTELIGENCIA</span><span class="stat-value-display" id="val-inteligencia">50</span></div><div class="stat-bar-container"><input type="range" min="1" max="100" value="50" id="stat-inteligencia" class="stat-slider" oninput="updatePowerCalc()"><div class="stat-bar-fill" id="bar-inteligencia" style="width:50%"></div></div></div>
+<div class="stat-control"><div class="stat-header"><span class="stat-icon">💬</span><span class="stat-name">CARISMA</span><span class="stat-value-display" id="val-carisma">50</span></div><div class="stat-bar-container"><input type="range" min="1" max="100" value="50" id="stat-carisma" class="stat-slider" oninput="updatePowerCalc()"><div class="stat-bar-fill" id="bar-carisma" style="width:50%"></div></div></div>
+<div class="rank-preview" id="rank-preview"><div class="rank-label">RANGO ESTIMADO</div><div class="rank-badge-preview" id="rank-badge-preview">D</div></div>
+</div>
+</div>
+<button class="btn btn-accent" style="display:block;margin:30px auto" onclick="generateHeroID()">🎴 GENERAR TARJETA DE HÉROE</button>
+<div id="hero-id-container" class="hidden"></div>
+</div>
+</section>
+
+<section id="leyes" class="section" data-title="LEY">
+<div class="container">
+<h2 class="section-title">📜 Las 8 Leyes del Superhéroe</h2>
+<div class="laws-grid">
+<div class="law-card fade-in"><div class="law-number">01</div><h4>Responsabilidad Superior</h4><blockquote>"Un gran poder conlleva una gran responsabilidad."</blockquote><p>Siempre considera las consecuencias de tus acciones antes de actuar. El poder sin responsabilidad es peligro.</p></div>
+<div class="law-card fade-in"><div class="law-number">02</div><h4>Protección del Inocente</h4><blockquote>"Los débiles serán protegidos por los fuertes."</blockquote><p>Tu deber es salvaguardar a quienes no pueden protegerse solos. Esa es la esencia del heroísmo.</p></div>
+<div class="law-card fade-in"><div class="law-number">03</div><h4>Justicia sin Muerte</h4><blockquote>"La vida es sagrada, incluso la del enemigo."</blockquote><p>Busca siempre neutralizar, nunca eliminar. La verdadera victoria es restaurar la paz.</p></div>
+<div class="law-card fade-in"><div class="law-number">04</div><h4>Honestidad Heroica</h4><blockquote>"La verdad libera, la mentira esclaviza."</blockquote><p>No uses tu identidad secreta para engañar sin causa. La confianza es el pilar de toda comunidad.</p></div>
+<div class="law-card fade-in"><div class="law-number">05</div><h4>Entrenamiento Constante</h4><blockquote>"El poder sin control es un peligro."</blockquote><p>Mejora tus habilidades diariamente. El exceso de confianza es el preludio de la derrota.</p></div>
+<div class="law-card fade-in"><div class="law-number">06</div><h4>Unidad Fraternal</h4><blockquote>"Juntos somos más fuertes."</blockquote><p>Colabora con otros héroes cuando la amenaza lo requiera. Ningún héroe es una isla.</p></div>
+<div class="law-card fade-in"><div class="law-number">07</div><h4>Discreción Responsable</h4><blockquote>"El sigilo salva vidas."</blockquote><p>Usa tu identidad secreta con sabiduría. Revelar tu poder puede poner en peligro a quienes amas.</p></div>
+<div class="law-card fade-in"><div class="law-number">08</div><h4>Código de Honor</h4><blockquote>"Un héroe nunca retrocede."</blockquote><p>Mantén tu palabra y honra tus promesas. Tu reputación es tu mayor activo y tu mayor responsabilidad.</p></div>
+</div>
+</div>
+</section>
+
+<section id="misiones" class="section" data-title="MIS">
+<div class="container">
+<h2 class="section-title">🎯 Sistema de Misiones</h2>
+<div class="mission-tabs">
+<button class="btn active" onclick="showMissionTab('main')" id="tab-main">⚔️ PRINCIPALES</button>
+<button class="btn btn-secondary" onclick="showMissionTab('daily')" id="tab-daily">📅 DIARIAS</button>
+<button class="btn btn-secondary" onclick="showMissionTab('completed')" id="tab-completed">✅ COMPLETADAS</button>
+</div>
+<div id="main-missions" class="missions-grid"></div>
+<div id="daily-missions" class="missions-grid hidden"></div>
+<div id="completed-missions" class="missions-grid hidden"></div>
+</div>
+</section>
+
+<section id="villanos" class="section" data-title="VIL">
+<div class="container">
+<h2 class="section-title">🦹 Galería de Villanos</h2>
+<p style="text-align:center;max-width:700px;margin:0 auto 40px;font-size:1.1rem;color:var(--text-dim)">Conoce a tus futuros adversarios y prepárate para enfrentarlos...</p>
+<div class="villains-grid">
+<div class="villain-card fade-in" onclick="showVillainInfo(this)" data-name="Dr. Caos" data-power="8500" data-desc="Genio criminal que busca sumir al mundo en el desorden eterno. Su intelecto es su arma más letal." data-icon="🧠"><div class="villain-img">🧠</div><div class="villain-name">Dr. Caos</div><div class="villain-power">⚔️ 8,500</div><div class="power-level"><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip"></div></div><div class="villain-desc">Genio criminal, maestro del caos</div></div>
+<div class="villain-card fade-in" onclick="showVillainInfo(this)" data-name="Shadow Queen" data-power="9200" data-desc="Una entidad de las sombras que se alimenta del miedo humano." data-icon="👑"><div class="villain-img">👑</div><div class="villain-name">Shadow Queen</div><div class="villain-power">⚔️ 9,200</div><div class="power-level"><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div></div><div class="villain-desc">Reina de las sombras</div></div>
+<div class="villain-card fade-in" onclick="showVillainInfo(this)" data-name="Titan" data-power="11500" data-desc="Un ser de metal viviente con fuerza descomunal." data-icon="🤖"><div class="villain-img">🤖</div><div class="villain-name">Titan</div><div class="villain-power">⚔️ 11,500</div><div class="power-level"><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div></div><div class="villain-desc">Golem de destrucción masiva</div></div>
+<div class="villain-card fade-in" onclick="showVillainInfo(this)" data-name="Venom X" data-power="7800" data-desc="Un experimento dimensional con veneno que corrompe todo lo que toca." data-icon="☠️"><div class="villain-img">☠️</div><div class="villain-name">Venom X</div><div class="villain-power">⚔️ 7,800</div><div class="power-level"><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip"></div><div class="power-pip"></div></div><div class="villain-desc">Tóxico dimensional</div></div>
+<div class="villain-card fade-in" onclick="showVillainInfo(this)" data-name="The Blaze" data-power="9500" data-desc="Pyromántico que ha jurado quemar todo lo que la humanidad ha construido." data-icon="🔥"><div class="villain-img">🔥</div><div class="villain-name">The Blaze</div><div class="villain-power">⚔️ 9,500</div><div class="power-level"><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip"></div></div><div class="villain-desc">Maestro del fuego infernal</div></div>
+<div class="villain-card fade-in" onclick="showVillainInfo(this)" data-name="Omega Zero" data-power="15000" data-desc="El villano definitivo. Una IA que considera a los humanos una plaga." data-icon="💀"><div class="villain-img">💀</div><div class="villain-name">Omega Zero</div><div class="villain-power">⚔️ 15,000</div><div class="power-level"><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div><div class="power-pip active"></div></div><div class="villain-desc">Amenaza existencial</div></div>
+</div>
+</div>
+</section>
+
+<section id="noticias" class="section" data-title="NWS">
+<div class="container">
+<h2 class="section-title">📰 Hero News Feed</h2>
+<div class="news-ticker"><div class="news-ticker-content"><span>🚨 ALERTA: Dr. Caos avistado en el centro comercial |</span><span>⭐ Nuevo récord: 10,000 héroes activos este mes |</span><span>⚡ Sistema de rangos actualizado |</span><span>🎉 Convocatoria de nuevos héroes abierta |</span><span>🏆 Tournament of Champions la próxima semana |</span></div></div>
+<div class="news-grid">
+<div class="news-card fade-in"><div class="news-date">📅 19 Marzo, 2026</div><h4>¡Nuevo récord de misiones cumplidas!</h4><p>La Liga de Héroes celebra un mes histórico con más de 10,000 misiones completadas.</p></div>
+<div class="news-card fade-in"><div class="news-date">📅 18 Marzo, 2026</div><h4>Dr. Caos visto en la ciudad</h4><p>El villano fue avistado cerca del centro comercial. Se recomienda quedarse en casa.</p></div>
+<div class="news-card fade-in"><div class="news-date">📅 17 Marzo, 2026</div><h4>Sistema de rangos actualizado</h4><p>Nuevas recompensas épicas para los rangos A+ y superiores.</p></div>
+<div class="news-card fade-in"><div class="news-date">📅 16 Marzo, 2026</div><h4>Convocatoria de nuevos héroes</h4><p>Inscripciones abiertas hasta el 1 de Abril para el programa de primavera.</p></div>
+</div>
+</div>
+</section>
+
+<section id="mentor" class="section" data-title="FR1">
+<div class="container">
+<h2 class="section-title">🤖 Mentor Friday 2.0</h2>
+<p style="text-align:center;max-width:700px;margin:0 auto 30px;font-size:1.1rem;color:var(--text-dim)">Tu guía personal en el camino del heroísmo...</p>
+<div class="mentor-chat">
+<div class="chat-messages" id="chat-messages">
+<div class="chat-message mentor fade-in"><div class="avatar">🤖</div><div class="bubble"><strong>Friday:</strong> ¡Saludos, futuro héroe! Soy Friday, tu mentor virtual. Estoy aquí para guiarte en tu camino hacia la leyenda.</div></div>
+</div>
+<div class="chat-input"><input type="text" id="chat-input" placeholder="Escribe tu pregunta..." onkeypress="if(event.key==='Enter')sendToMentor()"><button onclick="sendToMentor()">➤</button></div>
+</div>
+</div>
+</section>
+
+<section id="progreso" class="section" data-title="PRO">
+<div class="container">
+<h2 class="section-title">📊 Panel de Progreso</h2>
+<div class="progress-grid">
+<div class="progress-card fade-in"><span class="icon">⭐</span><div class="value" id="total-xp">0</div><div class="label">XP Total</div></div>
+<div class="progress-card fade-in"><span class="icon">📊</span><div class="value" id="total-level">1</div><div class="label">Nivel</div></div>
+<div class="progress-card fade-in"><span class="icon">🎯</span><div class="value" id="missions-done">0</div><div class="label">Misiones</div></div>
+<div class="progress-card fade-in"><span class="icon">⚔️</span><div class="value" id="battles-won">0</div><div class="label">Batallas Ganadas</div></div>
+</div>
+<div class="rank-display">
+<h4 style="text-align:center;margin-bottom:15px">Tu Progreso de Rango</h4>
+<div class="rank-track"><div class="rank-marker" id="rank-marker" style="left:3%"></div></div>
+<div class="rank-labels"><span style="color:var(--rank-d)">D</span><span style="color:var(--rank-c)">C</span><span style="color:var(--rank-b)">B</span><span style="color:var(--rank-a)">A</span><span style="color:var(--rank-ap)">A+</span><span style="color:var(--rank-s)">S</span><span style="color:var(--rank-sp)">S+</span><span style="color:var(--rank-omega)">Ω</span></div>
+</div>
+<div class="modal-actions"><button class="btn" onclick="openDebugPanel()">🔧 Modo Debug</button><button class="btn btn-accent" onclick="shareProgress()">📤 Compartir</button></div>
+</div>
+</section>
+
+<section id="inventory-section" class="section" data-title="INV">
+<div class="container">
+<h2 class="section-title">🎒 Inventario de Héroe</h2>
+<div class="inventory-grid" id="inventory-grid"></div>
+<h3 style="margin-top:50px;font-family:'Permanent Marker',cursive;font-size:1.8rem;color:var(--accent)">🏆 Logros Desbloqueados</h3>
+<div class="achievements-grid" id="achievements-grid"></div>
+</div>
+</section>
+
+<section id="battle-section" class="section" data-title="BTL">
+<div class="container">
+<h2 class="section-title">⚔️ Arena de Batalla</h2>
+<div class="battle-arena">
+<p style="color:var(--text-dim);margin-bottom:20px">Selecciona un villano de la galería para enfrentarlo.</p>
+<div id="battle-ui" class="hidden">
+<div class="battle-field">
+<div class="battle-participant"><div class="fighter" id="hero-battle-icon">🦸</div><div class="name" id="hero-battle-name">Tu Héroe</div><div class="hp-container"><div class="hp-bar"><div class="hp-fill" id="hero-hp-bar" style="width:100%"></div></div><div class="hp-text"><span id="hero-hp-text">100</span> / <span id="hero-max-hp-text">100</span></div></div></div>
+<div class="battle-vs">VS</div>
+<div class="battle-participant enemy"><div class="fighter" id="villain-battle-icon">🦹</div><div class="name" id="villain-battle-name">Villano</div><div class="hp-container"><div class="hp-bar"><div class="hp-fill" id="villain-hp-bar" style="width:100%"></div></div><div class="hp-text"><span id="villain-hp-text">100</span> / <span id="villain-max-hp-text">100</span></div></div></div>
+</div>
+<div class="battle-log" id="battle-log"></div>
+<div class="battle-actions"><button class="btn" onclick="battleAction('attack')">⚔️ ATACAR</button><button class="btn btn-accent" onclick="battleAction('defend')">🛡️ DEFENDER</button><button class="btn btn-secondary" onclick="battleAction('special')">⭐ PODER</button></div>
+</div>
+<div id="battle-start" style="text-align:center;padding:50px"><p style="color:var(--text-dim);margin-bottom:20px">⬆️ Selecciona un villano para comenzar</p><button class="btn btn-glow" onclick="document.getElementById('villanos').scrollIntoView({behavior:'smooth'})">🦹 VER VILLANOS</button></div>
+</div>
+</div>
+</section>
+
+<section id="mansion-section" class="section" data-title="MAN">
+<div class="container">
+<h2 class="section-title">🏰 Mansión del Héroe</h2>
+<p style="text-align:center;max-width:700px;margin:0 auto 20px;font-size:1.1rem;color:var(--text-dim)">Tu hogar secreto donde recargar energías...</p>
+<div class="mansion-themes">
+<button class="theme-btn active" onclick="setMansionTheme('day')" data-theme="day">☀️ Día</button>
+<button class="theme-btn" onclick="setMansionTheme('sunset')" data-theme="sunset">🌅 Atardecer</button>
+<button class="theme-btn" onclick="setMansionTheme('night')" data-theme="night">🌙 Noche</button>
+<button class="theme-btn" onclick="setMansionTheme('cyberpunk')" data-theme="cyberpunk">🤖 Cyberpunk</button>
+</div>
+<div class="mansion-room" id="mansion-room"><div style="text-align:center;padding:40px"><h3 style="font-family:'Bangers',cursive;font-size:2.5rem;margin-bottom:15px">🛋️ Sala Principal</h3><p style="color:inherit;margin-bottom:25px">Tu centro de operaciones personal.</p><button class="btn btn-accent" onclick="restInMansion()">😴 DESCANSAR (+50 HP)</button></div></div>
+</div>
+</section>
+
+<footer>
+<p style="font-size:1.5rem;margin-bottom:20px">⚡ SUPER HERO LIFE ⚡</p>
+<p>© Chema Garcia 2026 - Todos los derechos reservados</p>
+<p class="credits">Un proyecto de ficción con propósitos de entretenimiento</p>
+</footer>
+
+<div class="modal-overlay" id="quiz-modal"><div class="modal"><div class="modal-header"><h3>⚡ PRUEBA DE HÉROE</h3><button class="modal-close" onclick="closeQuizModal()">×</button></div><div class="modal-body"><div id="quiz-content"></div></div></div></div>
+<div class="modal-overlay" id="share-modal"><div class="modal"><div class="modal-header"><h3>📤 COMPARTIR PROGRESO</h3><button class="modal-close" onclick="closeShareModal()">×</button></div><div class="modal-body"><p style="margin-bottom:15px">Copia este texto:</p><textarea id="share-text" readonly style="width:100%;height:180px;margin:15px 0;padding:15px;background:var(--bg-dark);color:#fff;border:3px solid var(--primary);font-family:inherit;font-size:.9rem;border-radius:10px"></textarea><button class="btn btn-accent" onclick="copyShareText()">📋 COPIAR</button></div></div></div>
+<div class="modal-overlay" id="debug-modal"><div class="modal"><div class="modal-header"><h3>🔧 PANEL DEBUG</h3><button class="modal-close" onclick="closeDebugModal()">×</button></div><div class="modal-body"><div style="display:grid;gap:15px"><label>⭐ XP: <input type="number" id="debug-xp" style="width:100%;padding:15px;margin-top:5px;background:var(--bg-dark);color:#fff;border:3px solid var(--primary)"></label><label>💰 Oro: <input type="number" id="debug-gold" style="width:100%;padding:15px;margin-top:5px;background:var(--bg-dark);color:#fff;border:3px solid var(--primary)"></label><label>📊 Nivel: <input type="number" id="debug-level" style="width:100%;padding:15px;margin-top:5px;background:var(--bg-dark);color:#fff;border:3px solid var(--primary)"></label></div><div class="modal-actions" style="margin-top:25px"><button class="btn btn-accent" onclick="applyDebug()">✅ APLICAR</button><button class="btn" style="background:var(--danger)" onclick="resetGame()">⚠️ RESETEAR</button></div></div></div></div>
+<div class="modal-overlay encounter-modal" id="encounter-modal"><div class="modal"><div class="modal-header"><h3>⚠️ ¡ENCUENTRO!</h3><button class="modal-close" onclick="closeEncounterModal()">×</button></div><div class="modal-body" style="text-align:center"><div class="villain-intro" id="encounter-villain-icon">🦹</div><p id="encounter-villain-name" style="font-family:'Bangers',cursive;font-size:2rem;color:var(--danger);margin:15px 0">Villano</p><p class="encounter-text" id="encounter-message">¡El villano ha aparecido!</p><div class="modal-actions"><button class="btn btn-glow" onclick="acceptBattle()">⚔️ ACEPTAR</button><button class="btn btn-secondary" onclick="fleeEncounter()">🏃 HUIR</button></div></div></div></div>
+<div class="modal-overlay" id="villain-modal"><div class="modal"><div class="modal-header"><h3 id="villain-modal-name">Villano</h3><button class="modal-close" onclick="closeVillainModal()">×</button></div><div class="modal-body" style="text-align:center"><div style="font-size:7rem;margin:20px 0" id="villain-modal-icon">🦹</div><p id="villain-modal-desc" style="margin:15px 0;color:var(--text-dim)"></p><button class="btn btn-glow" style="margin-top:20px" onclick="startBattleFromVillain()">⚔️ DESAFIAR</button></div></div></div>
+<div class="modal-overlay achievement-modal" id="achievement-modal"><div class="modal"><div class="modal-header"><h3>🏆 ¡LOGRO!</h3><button class="modal-close" onclick="closeAchievementModal()">×</button></div><div class="modal-body" style="text-align:center"><div class="achievement-icon" id="achievement-modal-icon" style="font-size:6rem;margin:20px 0">🏆</div><div class="achievement-name" id="achievement-modal-name"></div><div class="achievement-desc" id="achievement-modal-desc"></div></div></div></div>
+<div class="notification" id="notification"></div>
+
+<script>
+const GameState={xp:0,level:1,gold:0,hp:100,maxHp:100,rank:'D',missionsCompleted:[],dailyMissions:[],completedDaily:[],achievements:[],inventory:[],artifacts:[],battlesWon:0,newsViewed:[],villainsSeen:{},mansionTheme:'day',battleVillain:null,lastDailyReset:null};
+const RANKS=['D','C','B','A','A+','S','S+','Ω'];
+const XP_PER_LEVEL=1000;
+const MISSIONS=[{id:'save-cat',name:'Rescate Felino',desc:'Un gato se subió a un árbol...',xp:150,gold:30,diff:'easy',rank:'D'},{id:'stop-thief',name:'Persecución Urbana',desc:'Un ladrón huye...',xp:200,gold:40,diff:'easy',rank:'D'},{id:'fire-rescue',name:'Rescate en Llamas',desc:'Un edificio está en llamas...',xp:300,gold:60,diff:'medium',rank:'B'},{id:'bank-heist',name:'Asalto al Banco',desc:'Villanos están robando...',xp:500,gold:100,diff:'hard',rank:'A',epic:true},{id:'alien-invasion',name:'Invasión Alienígena',desc:'Los aliens atacan...',xp:1000,gold:200,diff:'legendary',rank:'S',epic:true}];
+const DAILY_MISSIONS=[{id:'daily-1',name:'Ayuda Comunitaria',desc:'Ayuda a vecinos',xp:150,gold:30,target:3,progress:0},{id:'daily-2',name:'Entrenamiento',desc:'Completa misiones',xp:200,gold:40,target:3,progress:0}];
+const ARTIFACTS=[{id:'cloak',name:'Capa de Vuelo',icon:'🦇',cost:500,desc:'Permite volar'},{id:'shield',name:'Escudo Heroico',icon:'🛡️',cost:750,desc:'Bloquea ataques'},{id:'boots',name:'Botas del Viento',icon:'👟',cost:600,desc:'+50% velocidad'}];
+const ACHIEVEMENTS=[{id:'first-step',name:'Primer Paso',icon:'👶',desc:'Completa tu primera misión'},{id:'speedster',name:'Velocista',icon:'🏃',desc:'Alcanza nivel 5'},{id:'genius',name:'Mente Brillante',icon:'🧠',desc:'Alcanza nivel 10'},{id:'legend',name:'Legendario',icon:'⭐',desc:'Alcanza nivel 15'},{id:'guardian',name:'Guardián',icon:'🛡️',desc:'5000+ XP'},{id:'detective',name:'Detective',icon:'🔍',desc:'Explora villanos'}];
+let soundEnabled=false,audioCtx=null,currentQuiz=null,encounterVillain=null,selectedVillainForBattle=null;
+
+function initGame(){loadGame();renderMainMissions();updateUI();checkDailyMissions();renderDailyMissions();initParticles();initShootingStars();initConfetti();checkAchievements();loadInventory();loadAchievements();loadRankings();setInterval(checkDailyReset,60000);setupEasterEggs();setupScrollAnimations();document.getElementById('sound-toggle').addEventListener('click',toggleSound)}
+
+function loadGame(){const saved=localStorage.getItem('superherolife_v2');if(saved){const d=JSON.parse(saved);Object.assign(GameState,d);if(!GameState.maxHp)GameState.maxHp=100;if(!GameState.hp)GameState.hp=GameState.maxHp}}
+function saveGame(){localStorage.setItem('superherolife_v2',JSON.stringify(GameState))}
+function updateUI(){document.getElementById('xp-display').textContent=GameState.xp.toLocaleString();document.getElementById('level-display').textContent=GameState.level;document.getElementById('rank-display').textContent=GameState.rank;document.getElementById('gold-display').textContent=GameState.gold.toLocaleString();document.getElementById('hp-display').textContent=GameState.hp;document.getElementById('total-xp').textContent=GameState.xp.toLocaleString();document.getElementById('total-level').textContent=GameState.level;document.getElementById('missions-done').textContent=GameState.missionsCompleted.length;document.getElementById('battles-won').textContent=GameState.battlesWon;updateRankMarker()}
+function updateRankMarker(){const xp=GameState.xp;let rankIndex=Math.floor(xp/XP_PER_LEVEL/5);rankIndex=Math.min(rankIndex,RANKS.length-1);const percent=3+rankIndex*(94/(RANKS.length-1));document.getElementById('rank-marker').style.left=percent+'%';GameState.rank=RANKS[Math.min(rankIndex,RANKS.length-1)];document.getElementById('rank-display').textContent=GameState.rank}
+function addXP(amount,element){GameState.xp+=amount;const newLevel=Math.floor(GameState.xp/XP_PER_LEVEL)+1;if(newLevel>GameState.level){GameState.level=newLevel;showNotification('¡Subiste a nivel '+newLevel+'! 🏆','success');showConfetti()}if(element){const popup=document.createElement('div');popup.className='xp-popup';popup.textContent='+'+amount+' XP';popup.style.left=(element.getBoundingClientRect().left+element.offsetWidth/2)+'px';popup.style.top=element.getBoundingClientRect().top+'px';document.body.appendChild(popup);setTimeout(()=>popup.remove(),2000)}playSound(400,0.2,0.1);updateUI();checkAchievements();saveGame()}
+function addGold(amount){GameState.gold+=amount;document.getElementById('gold-display').textContent=GameState.gold.toLocaleString();saveGame()}
+function showNotification(msg,type='success'){const n=document.getElementById('notification');n.textContent=msg;n.className='notification '+type;setTimeout(()=>n.classList.add('show'),10);setTimeout(()=>n.classList.remove('show'),3000)}
+function startJourney(){document.getElementById('calculadora').scrollIntoView({behavior:'smooth'});addXP(50);showNotification('¡Bienvenido a tu aventura! 🚀')}
+function updatePowerCalc(){const stats=['fuerza','velocidad','resistencia','inteligencia','carisma'];const values=[];stats.forEach(stat=>{const val=parseInt(document.getElementById('stat-'+stat).value);values.push(val);document.getElementById('val-'+stat).textContent=val;document.getElementById('bar-'+stat).style.width=val+'%'});const total=values.reduce((a,b)=>a+b,0);const avg=total/stats.length;document.getElementById('power-total-value').textContent=Math.round(avg*100+Math.max(...values)*10);const polygon=document.getElementById('power-polygon');const cx=150,cy=150,r=120;const angles=[-90,18,126,234,306];const points=values.map((v,i)=>{const angle=angles[i]*Math.PI/180;const dist=(v/100)*r;return`${cx+Math.cos(angle)*dist},${cy+Math.sin(angle)*dist}`});polygon.setAttribute('points',points.join(' '));let rank='D';if(avg>20)rank='C';if(avg>35)rank='B';if(avg>50)rank='A';if(avg>70)rank='A+';if(avg>85)rank='S';if(avg>95)rank='S+';const rankPreview=document.getElementById('rank-preview');rankPreview.setAttribute('data-rank',rank);document.getElementById('rank-badge-preview').textContent=rank}
+function generateHeroID(){const stats=['fuerza','velocidad','resistencia','inteligencia','carisma'].map(s=>parseInt(document.getElementById('stat-'+s).value));const total=stats.reduce((a,b)=>a+b,0);const avg=total/stats.length;let rank='D';if(avg>20)rank='C';if(avg>35)rank='B';if(avg>50)rank='A';if(avg>70)rank='A+';if(avg>85)rank='S';if(avg>95)rank='S+';const heroPower=Math.round(avg*100+Math.max(...stats)*10);const heroId=Date.now().toString(36).toUpperCase();const names=['Zeus','Phoenix','Shadow','Thunder','Cosmos','Nova'];const heroName=names[Math.floor(Math.random()*names.length)];const rankColors={'D':'var(--rank-d)','C':'var(--rank-c)','B':'var(--rank-b)','A':'var(--rank-a)','A+':'var(--rank-ap)','S':'var(--rank-s)','S+':'var(--rank-sp)','Ω':'var(--rank-omega)'};const html=`<div class="hero-id-card scale-in"><div class="header"><span class="logo-text">⚡ TARJETA HEROICA</span><span class="hero-id">ID: ${heroId}</span></div><div class="rank-display"><div class="rank-letter" style="color:${rankColors[rank]}">${rank}</div><div style="font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--text-dim)">RANGO</div></div><h3 class="hero-name">${heroName.toUpperCase()}</h3><div class="stats-grid">${stats.map((s,i)=>`<div class="stat-item"><div class="label">${['FUERZA','VELOCIDAD','RESISTENCIA','INTELIGENCIA','CARISMA'][i]}</div><div class="val">${s}</div></div>`).join('')}</div><div class="power-total"><span>PODER TOTAL: ${heroPower.toLocaleString()}</span></div></div>`;document.getElementById('hero-id-container').innerHTML=html;document.getElementById('hero-id-container').classList.remove('hidden');addXP(100);GameState.xp=Math.max(GameState.xp,avg*50);updateUI();saveGame();showConfetti()}
+function renderMainMissions(){const container=document.getElementById('main-missions');const diffLabels={easy:'FÁCIL',medium:'MEDIO',hard:'DIFÍCIL',legendary:'LEGENDARIO'};container.innerHTML=MISSIONS.map(m=>{const completed=GameState.missionsCompleted.some(x=>x.id===m.id);return`<div class="mission-card ${m.epic?'epic':''} ${completed?'completed':''} fade-in" onclick="startMission(this,'${m.id}','main')">${m.epic?'<span class="mission-reward">⚡ ÉPICA</span>':'<span class="mission-reward">+'+m.xp+' XP</span>'}<h4>${completed?'✅ ':''}${m.name} <span class="difficulty difficulty-${m.diff}">${diffLabels[m.diff]}</span></h4><p>${m.desc}</p></div>`}).join('')}
+function showMissionTab(tab){['main','daily','completed'].forEach(t=>{document.getElementById(t+'-missions').classList.add('hidden');document.getElementById('tab-'+t).classList.remove('active')});document.getElementById(tab+'-missions').classList.remove('hidden');document.getElementById('tab-'+tab).classList.add('active');if(tab==='completed')renderCompletedMissions();if(tab==='daily')renderDailyMissions()}
+function checkDailyMissions(){const today=new Date().toDateString();if(GameState.lastDailyReset!==today){GameState.dailyMissions=JSON.parse(JSON.stringify(DAILY_MISSIONS));GameState.lastDailyReset=today;GameState.completedDaily=[];saveGame()}}
+function checkDailyReset(){const today=new Date().toDateString();if(GameState.lastDailyReset!==today)checkDailyMissions()}
+function renderDailyMissions(){const container=document.getElementById('daily-missions');container.innerHTML=GameState.dailyMissions.map(m=>{const completed=GameState.completedDaily.includes(m.id);const progress=Math.min(100,Math.round((m.progress/m.target)*100));return`<div class="mission-card ${completed?'completed':''}"><span class="mission-reward">${completed?'✅':'📅'}</span><h4>${m.name}</h4><p>${m.desc}</p><div class="bar" style="margin-top:10px"><div class="bar-fill" style="width:${progress}%"></div></div><p style="font-size:.8rem;margin-top:5px">${m.progress}/${m.target}</p></div>`}).join('')}
+function renderCompletedMissions(){const container=document.getElementById('completed-missions');if(GameState.missionsCompleted.length===0){container.innerHTML='<p style="text-align:center;color:var(--text-dim);padding:50px">Aún no has completado misiones.</p>';return}container.innerHTML=GameState.missionsCompleted.map(m=>`<div class="mission-card completed fade-in"><h4>✅ ${m.name}</h4><p>Completada - +${m.xp} XP</p></div>`).join('')}
+function startMission(element,missionId,type){if(GameState.missionsCompleted.some(m=>m.id===missionId))return;const mission=MISSIONS.find(m=>m.id===missionId);if(!mission){console.error('Misión no encontrada:',missionId);return}if(mission.epic){showQuizModal(mission,type)}else{completeMission(element,mission)}}
+function showQuizModal(mission,type){const questions=[{q:'¿Cuál es la ley más importante?',opts:['Poder sin responsabilidad','Protección del inocente','Victoria a toda costa'],correct:1},{q:'¿Qué debe hacer un héroe ante el peligro?',opts:['Huir','Retroceder','Enfrentarlo con valentía'],correct:2}];currentQuiz={mission,type,question:questions[Math.floor(Math.random()*questions.length)]};const html=`<p class="quiz-question">${currentQuiz.question.q}</p>${currentQuiz.question.opts.map((o,i)=>`<button class="quiz-option" onclick="answerQuiz(${i})">${o}</button>`).join('')}`;document.getElementById('quiz-content').innerHTML=html;document.getElementById('quiz-modal').classList.add('active')}
+function answerQuiz(index){const btns=document.querySelectorAll('.quiz-option');const isCorrect=index===currentQuiz.question.correct;btns.forEach((b,i)=>{b.disabled=true;if(i===currentQuiz.question.correct)b.classList.add('correct');if(i===index&&!isCorrect)b.classList.add('incorrect')});playSound(isCorrect?600:200,0.3,0.3);setTimeout(()=>{closeQuizModal();if(isCorrect){completeMission(null,currentQuiz.mission);showConfetti()}else{showNotification('Incorrecto. ¡Sigue intentando!','error')}},1500)}
+function closeQuizModal(){document.getElementById('quiz-modal').classList.remove('active')}
+function completeMission(element,mission){if(!mission){console.error('Misión undefined');return}GameState.missionsCompleted.push({id:mission.id,name:mission.name,xp:mission.xp});addXP(mission.xp,element);addGold(mission.gold);playSound(600,0.3,0.3);showConfetti();renderMainMissions();if(mission.epic&&Math.random()<0.3)triggerVillainEncounter();saveGame()}
+function triggerVillainEncounter(){const villains=[{name:'Dr. Caos',icon:'🧠',power:8500},{name:'Shadow Queen',icon:'👑',power:9200},{name:'Titan',icon:'🤖',power:11500}];encounterVillain=villains[Math.floor(Math.random()*villains.length)];document.getElementById('encounter-villain-icon').textContent=encounterVillain.icon;document.getElementById('encounter-villain-name').textContent=encounterVillain.name;document.getElementById('encounter-message').textContent='¡'+encounterVillain.name+' ha aparecido!';document.getElementById('encounter-modal').classList.add('active');playSound(150,0.5,0.5)}
+function closeEncounterModal(){document.getElementById('encounter-modal').classList.remove('active')}
+function acceptBattle(){closeEncounterModal();selectedVillainForBattle=encounterVillain;startBattle()}
+function fleeEncounter(){closeEncounterModal();showNotification('Has huido...','error')}
+function startBattle(){if(!selectedVillainForBattle)return;GameState.battleVillain={...selectedVillainForBattle,hp:Math.round(selectedVillainForBattle.power/50),maxHp:Math.round(selectedVillainForBattle.power/50)};GameState.hp=Math.min(GameState.hp,GameState.maxHp);document.getElementById('villain-battle-icon').textContent=selectedVillainForBattle.icon;document.getElementById('villain-battle-name').textContent=selectedVillainForBattle.name;document.getElementById('villain-max-hp-text').textContent=GameState.battleVillain.maxHp;document.getElementById('villain-hp-text').textContent=GameState.battleVillain.hp;document.getElementById('villain-hp-bar').style.width='100%';document.getElementById('hero-max-hp-text').textContent=GameState.maxHp;document.getElementById('hero-hp-text').textContent=GameState.hp;document.getElementById('hero-hp-bar').style.width=(GameState.hp/GameState.maxHp*100)+'%';document.getElementById('battle-log').innerHTML='<p style="color:var(--accent)">¡La batalla contra '+selectedVillainForBattle.name+' comienza!</p>';document.getElementById('battle-ui').classList.remove('hidden');document.getElementById('battle-start').classList.add('hidden');document.getElementById('battle-section').scrollIntoView({behavior:'smooth'})}
+function battleAction(action){if(!GameState.battleVillain)return;let heroDmg=10+Math.floor(Math.random()*25);let villainDmg=Math.floor(GameState.battleVillain.power/30)+Math.floor(Math.random()*15);let log='';if(action==='attack'){GameState.battleVillain.hp-=heroDmg;log='¡Atacas por '+heroDmg+' de daño!'}else if(action==='defend'){villainDmg=Math.round(villainDmg*0.25);log='¡Defiendes! Reduces el daño.'}else if(action==='special'){heroDmg*=2;GameState.hp=Math.max(1,GameState.hp-15);GameState.battleVillain.hp-=heroDmg;log='¡PODER ESPECIAL! '+heroDmg+' daño pero usas 15 HP.'}GameState.hp=Math.max(0,GameState.hp-villainDmg);log+=' El villano contraataca por '+villainDmg+' de daño.';document.getElementById('battle-log').innerHTML+='<p>'+log+'</p>';document.getElementById('battle-log').scrollTop=document.getElementById('battle-log').scrollHeight;document.getElementById('hero-hp-bar').style.width=Math.max(0,(GameState.hp/GameState.maxHp)*100)+'%';document.getElementById('hero-hp-text').textContent=Math.max(0,GameState.hp);document.getElementById('villain-hp-bar').style.width=Math.max(0,(GameState.battleVillain.hp/GameState.battleVillain.maxHp)*100)+'%';document.getElementById('villain-hp-text').textContent=Math.max(0,GameState.battleVillain.hp);playSound(200+Math.random()*300,0.2,0.2);if(GameState.battleVillain.hp<=0){battleWin()}else if(GameState.hp<=0){battleLose()}}
+function battleWin(){document.getElementById('battle-log').innerHTML+='<p style="color:var(--success)">¡VICTORIA! Has derrotado a '+selectedVillainForBattle.name+'!</p>';GameState.battlesWon++;const xpWin=Math.round(selectedVillainForBattle.power/10);const goldWin=Math.round(selectedVillainForBattle.power/50);addXP(xpWin);addGold(goldWin);showConfetti();showNotification('¡Victoria! +'+xpWin+' XP','success');document.getElementById('battle-ui').classList.add('hidden');document.getElementById('battle-start').classList.remove('hidden');GameState.battleVillain=null;selectedVillainForBattle=null;updateUI();saveGame()}
+function battleLose(){document.getElementById('battle-log').innerHTML+='<p style="color:var(--danger)">DERROTA...</p>';GameState.hp=Math.round(GameState.maxHp*0.5);showNotification('Derrota... Descansa y vuelve más fuerte.','error');document.getElementById('battle-ui').classList.add('hidden');document.getElementById('battle-start').classList.remove('hidden');GameState.battleVillain=null;selectedVillainForBattle=null;saveGame()}
+function showVillainInfo(element){const name=element.dataset.name,power=element.dataset.power,desc=element.dataset.desc,icon=element.dataset.icon;selectedVillainForBattle={name,icon,power:parseInt(power)};document.getElementById('villain-modal-icon').textContent=icon;document.getElementById('villain-modal-name').textContent=name;document.getElementById('villain-modal-desc').textContent=desc;GameState.villainsSeen[name]=true;checkAchievements();document.getElementById('villain-modal').classList.add('active')}
+function closeVillainModal(){document.getElementById('villain-modal').classList.remove('active')}
+function startBattleFromVillain(){closeVillainModal();startBattle()}
+function sendToMentor(){const input=document.getElementById('chat-input');const msg=input.value.trim();if(!msg)return;const messages=document.getElementById('chat-messages');messages.innerHTML+=`<div class="chat-message user"><div class="avatar">🦸</div><div class="bubble">${msg}</div></div>`;let response='¡Sigue intentando!';if(msg.toLowerCase().includes('hola'))response='¡Hola futuro héroe!';setTimeout(()=>{messages.innerHTML+=`<div class="chat-message mentor"><div class="avatar">🤖</div><div class="bubble"><strong>Friday:</strong> ${response}</div></div>`;messages.scrollTop=messages.scrollHeight},600);input.value='';messages.scrollTop=messages.scrollHeight}
+function openDebugPanel(){document.getElementById('debug-xp').value=GameState.xp;document.getElementById('debug-gold').value=GameState.gold;document.getElementById('debug-level').value=GameState.level;document.getElementById('debug-modal').classList.add('active')}
+function closeDebugModal(){document.getElementById('debug-modal').classList.remove('active')}
+function applyDebug(){GameState.xp=parseInt(document.getElementById('debug-xp').value)||0;GameState.gold=parseInt(document.getElementById('debug-gold').value)||0;GameState.level=Math.max(1,parseInt(document.getElementById('debug-level').value)||1);updateUI();saveGame();closeDebugModal();showNotification('¡Debug aplicado!')}
+function resetGame(){if(confirm('⚠️ ¿Resetear TODO?')){localStorage.removeItem('superherolife_v2');location.reload()}}
+function closeShareModal(){document.getElementById('share-modal').classList.remove('active')}
+function shareProgress(){const text=`🌟 ¡MI PROGRESO! 🌟\n⭐ ${GameState.xp.toLocaleString()} XP\n📊 Nivel ${GameState.level} | Rango ${GameState.rank}\n🎯 ${GameState.missionsCompleted.length} Misiones\n⚔️ ${GameState.battlesWon} Batallas\n💰 ${GameState.gold.toLocaleString()} Oro\n\n#SuperHeroLife`;document.getElementById('share-text').value=text;document.getElementById('share-modal').classList.add('active')}
+function copyShareText(){navigator.clipboard.writeText(document.getElementById('share-text').value).then(()=>{showNotification('¡Copiado!');closeShareModal()})}
+function loadInventory(){const container=document.getElementById('inventory-grid');const items=['🏅','🛡️','⚔️','💎','🌟'];container.innerHTML='';for(let i=0;i<12;i++){const filled=i<GameState.inventory.length;container.innerHTML+=`<div class="inventory-slot ${filled?'filled':''}" title="${filled?items[i%items.length]:'Vacío'}">${filled?items[i%items.length]:'➕'}</div>`}}
+function loadAchievements(){const container=document.getElementById('achievements-grid');container.innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement-card ${GameState.achievements.includes(a.id)?'unlocked':''}" id="ach-${a.id}"><div class="icon">${GameState.achievements.includes(a.id)?a.icon:'🔒'}</div><h5>${a.name}</h5><p>${a.desc}</p></div>`).join('')}
+function checkAchievements(){const checks=[{id:'first-step',cond:()=>GameState.missionsCompleted.length>=1},{id:'speedster',cond:()=>GameState.level>=5},{id:'genius',cond:()=>GameState.level>=10},{id:'legend',cond:()=>GameState.level>=15},{id:'guardian',cond:()=>GameState.xp>=5000},{id:'detective',cond:()=>Object.keys(GameState.villainsSeen).length>0}];checks.forEach(c=>{if(c.cond()&&!GameState.achievements.includes(c.id)){GameState.achievements.push(c.id);showAchievement(c.id)}});loadAchievements();saveGame()}
+function showAchievement(id){const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;document.getElementById('achievement-modal-icon').textContent=a.icon;document.getElementById('achievement-modal-name').textContent=a.name;document.getElementById('achievement-modal-desc').textContent=a.desc;document.getElementById('achievement-modal').classList.add('active');playSound(800,0.3,0.5);showConfetti()}
+function closeAchievementModal(){document.getElementById('achievement-modal').classList.remove('active')}
+function setMansionTheme(theme){document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`[data-theme="${theme}"]`).classList.add('active');const room=document.getElementById('mansion-room');room.className='mansion-room theme-'+theme;GameState.mansionTheme=theme;saveGame()}
+function restInMansion(){if(GameState.hp<GameState.maxHp){const heal=50;GameState.hp=Math.min(GameState.hp+heal,GameState.maxHp);document.getElementById('hp-display').textContent=GameState.hp;playSound(500,0.2,0.3);showNotification('Has descansado. +'+heal+' HP');saveGame()}else{showNotification('Ya estás al máximo. ❤️','error')}}
+function loadRankings(){const rankings=[{name:'Shadow Master',level:28,xp:28500,battles:45},{name:'Cosmic Knight',level:25,xp:24200,battles:38},{name:'Nova Star',level:15,xp:14500,battles:20},{name:'You',level:GameState.level,xp:GameState.xp,battles:GameState.battlesWon}];rankings.sort((a,b)=>b.xp-a.xp);const container=document.getElementById('rankings-list');if(!container)return;container.innerHTML=rankings.slice(0,6).map((r,i)=>`<div class="ranking-item ${r.name==='You'?'style="border-color:var(--accent)"':''}"><div class="position">#${i+1}</div><div class="info"><div class="name">${r.name}</div><div class="stats">Nivel ${r.level} | ${r.battles} batallas</div></div><div class="score">${r.xp.toLocaleString()} XP</div></div>`).join('')}
+function setupEasterEggs(){let logoClicks=0;const logo=document.querySelector('#hero-landing h1');if(logo){logo.addEventListener('click',()=>{logoClicks++;if(logoClicks>=5){if(!GameState.achievements.includes('cosmic')){GameState.achievements.push('cosmic');checkAchievements()}showNotification('🌌 ¡CONEXIÓN CÓSMICA!','success');playSound(1000,0.5,1)}})}}
+function setupScrollAnimations(){const observer=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('fade-in')})},{threshold:0.1});document.querySelectorAll('.section').forEach(s=>observer.observe(s))}
+function toggleMobileMenu(){const hamburger=document.getElementById('hamburger');const mobileNav=document.getElementById('mobile-nav');hamburger.classList.toggle('active');mobileNav.classList.toggle('active')}
+function closeMobileMenu(){document.getElementById('hamburger').classList.remove('active');document.getElementById('mobile-nav').classList.remove('active')}
+function toggleSound(){soundEnabled=!soundEnabled;document.getElementById('sound-toggle').textContent=soundEnabled?'🔊':'🔇';if(soundEnabled&&!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();playSound(600,0.2,0.2)}
+function playSound(freq,dur=0.2,vol=0.3){if(!soundEnabled||!audioCtx)return;try{const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);osc.frequency.value=freq;osc.type='square';gain.gain.setValueAtTime(vol,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur);osc.start();osc.stop(audioCtx.currentTime+dur)}catch(e){}}
+function initParticles(){const canvas=document.getElementById('particles');const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});const particles=[];for(let i=0;i<80;i++){particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,size:Math.random()*3+1,dx:Math.random()*0.5-0.25,dy:Math.random()*0.5-0.25,color:'hsla('+(Math.random()*60+30)+',100%,70%,0.6)',speed:Math.random()*0.5+0.2})}function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();p.x+=p.dx*p.speed;p.y+=p.dy*p.speed;if(p.x<0||p.x>canvas.width)p.dx*=-1;if(p.y<0||p.y>canvas.height)p.dy*=-1});requestAnimationFrame(animate)}animate()}
+function initShootingStars(){const canvas=document.getElementById('shooting-stars');const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});let stars=[];function createStar(){if(stars.length>5)return;stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height*0.5,length:Math.random()*80+40,speed:Math.random()*15+10,angle:Math.PI/4+Math.random()*0.2})}setInterval(createStar,2000);function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);stars=stars.filter(s=>s.x<canvas.width&&s.y<canvas.height);stars.forEach(s=>{ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-Math.cos(s.angle)*s.length,s.y-Math.sin(s.angle)*s.length);ctx.strokeStyle='rgba(255,255,255,'+(s.length/100)+')';ctx.lineWidth=2;ctx.stroke();s.x+=s.speed;s.y+=s.speed});requestAnimationFrame(animate)}animate()}
+function initConfetti(){const canvas=document.getElementById('confetti');const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;let confetti=[];function spawnConfetti(){confetti=[];const colors=['#E23636','#FBBF24','#10B981','#3B82F6','#EC4899','#8B5CF6'];for(let i=0;i<150;i++){confetti.push({x:Math.random()*canvas.width,y:-20-Math.random()*100,size:Math.random()*12+6,color:colors[Math.floor(Math.random()*colors.length)],dy:Math.random()*6+4,dx:Math.random()*6-3,rot:Math.random()*360,rotSpeed:Math.random()*10-5})}}function animate(){if(confetti.length===0)return;ctx.clearRect(0,0,canvas.width,canvas.height);confetti.forEach(c=>{ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot*Math.PI/180);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size/2);ctx.restore();c.x+=c.dx;c.y+=c.dy;c.rot+=c.rotSpeed});confetti=confetti.filter(c=>c.y<canvas.height);if(confetti.length>0)requestAnimationFrame(animate);else canvas.style.display='none'}window.showConfetti=function(){spawnConfetti();canvas.style.display='block';animate()}}
+document.addEventListener('DOMContentLoaded',initGame);
+</script>
+</body>
+</html>
